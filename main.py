@@ -22,6 +22,7 @@ def main() -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
     load_dotenv()
     api_key = os.getenv("GEMINI_API_KEY")
     if not args.scrape_only and not api_key:

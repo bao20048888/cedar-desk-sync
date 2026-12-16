@@ -164,7 +164,7 @@ def sync_articles(client: genai.Client, store: str, articles: list[Article]) -> 
             previous[tags["article_id"]].append(document)
 
     counts = Counter()
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=16) as pool:
         jobs = {
             pool.submit(sync_article, client, store, article, previous[article.id]): article
             for article in articles
