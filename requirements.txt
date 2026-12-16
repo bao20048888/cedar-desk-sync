@@ -1,0 +1,6 @@
+beautifulsoup4==4.15.0
+google-genai==3.10.0
+httpx==0.29.0
+markdownify==1.2.4
+python-dotenv==1.2.4
+tiktoken==0.14.0
