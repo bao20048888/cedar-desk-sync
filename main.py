@@ -24,9 +24,9 @@ def main() -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpx2").setLevel(logging.WARNING)
     load_dotenv()
-    api_key = os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("API_KEY")
     if not args.scrape_only and not api_key:
-        parser.error("set GEMINI_API_KEY in the environment or use --scrape-only")
+        parser.error("set GEMINI_API_KEY or API_KEY in the environment, or use --scrape-only")
 
     try:
         with httpx.Client(timeout=35) as source:
