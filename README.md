@@ -20,10 +20,10 @@ docker build -t cedar-desk-sync .
 docker run --rm --env-file .env cedar-desk-sync
 ```
 
-The [GitHub Actions workflow](.github/workflows/daily-sync.yml) runs daily at 02:17 UTC. Add `GEMINI_API_KEY` as an Actions secret and `FILE_SEARCH_STORE` as an Actions variable to pin the store. Run **Daily knowledge sync** manually once from **Actions**. Its run page includes the log and the `knowledge-sync-log` artifact. Deployment and a run link are pending.
+The [GitHub Actions workflow](.github/workflows/daily-sync.yml) runs daily at 02:17 UTC. Add `GEMINI_API_KEY` as an Actions secret and `FILE_SEARCH_STORE` as an Actions variable to pin the store. The [deployment run](https://github.com/bao20048888/cedar-desk-sync/actions/runs/49820243422) publishes the log as a `knowledge-sync-log` artifact.
 
 Each source article keeps its own Markdown file in `articles/`. For indexing, articles are split near paragraph or line boundaries at about 420 tokens per upload, with the title and `Article URL:` repeated. Gemini receives one prepared chunk per upload, with a 512-token server limit and zero overlap. The log counts those prepared chunks once their upload operations finish. Article IDs and Markdown SHA-256 hashes stored with the files let fresh runners skip unchanged content. The job indexes replacements before removing stale versions. Withdrawn articles remain in the store.
 
 ## Assistant demo
 
-In [Google AI Studio](https://aistudio.google.com/), use a Gemini model with File Search, attach the store, and paste [the instructions](assistant-prompt.txt). Ask **How do I add a YouTube video?** and check for [the YouTube support article](https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns) in the cited URLs. The AI Studio screenshot is pending.
+The [live Gemini API verification](demo/verification.md) used [the assistant instructions](assistant-prompt.txt), the deployed File Search store, and the question **How do I add a YouTube video?** The answer links to the official YouTube support article. Re-running the sync for that article produced `skipped=1` and `embedded=0`.
