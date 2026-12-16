@@ -78,9 +78,11 @@ def wait_until_active(client: genai.Client, document: types.Document) -> None:
         raise RuntimeError(f"Document {document.name} did not become active: {document.state}")
 
 
-def upload_part(client: genai.Client, store: str, filename: str, text: str, tags: dict[str, str]) -> None:
+def upload_part(
+    client: genai.Client, store: str, filename: str, text: str, tags: dict[str, str]
+) -> types.UploadToFileSearchStoreOperation:
     with BytesIO(text.encode("utf-8")) as file:
-        operation = client.file_search_stores.upload_to_file_search_store(
+        return client.file_search_stores.upload_to_file_search_store(
             file=file,
             file_search_store_name=store,
             config={
@@ -93,12 +95,14 @@ def upload_part(client: genai.Client, store: str, filename: str, text: str, tags
             },
         )
 
+
+def wait_for_upload(client: genai.Client, operation: types.UploadToFileSearchStoreOperation) -> None:
     deadline = time.monotonic() + 180
     while not operation.done and time.monotonic() < deadline:
         time.sleep(4)
         operation = client.operations.get(operation)
     if not operation.done or operation.error or not operation.response or not operation.response.document_name:
-        raise RuntimeError(f"Gemini indexing did not complete for {filename}: {operation.error or operation.name}")
+        raise RuntimeError(f"Gemini indexing did not complete: {operation.error or operation.name}")
 
 
 def sync_article(
@@ -113,7 +117,7 @@ def sync_article(
             current[tags["part"]].append(document)
 
     kept = set()
-    uploaded = 0
+    uploads = []
     for number, text in enumerate(parts, start=1):
         documents = current[str(number)]
         active = next((item for item in documents if item.state == types.DocumentState.STATE_ACTIVE), None)
@@ -128,11 +132,14 @@ def sync_article(
             continue
 
         name = article.filename if len(parts) == 1 else f"{Path(article.filename).stem}-part-{number}.md"
-        upload_part(
+        operation = upload_part(
             client, store, name, text,
             {"source": SOURCE, "article_id": article.id, "sha256": digest, "part": str(number)},
         )
-        uploaded += 1
+        uploads.append(operation)
+
+    for operation in uploads:
+        wait_for_upload(client, operation)
 
     # Keep the prior version searchable until every part of the replacement is indexed.
     stale = [document for document in previous if document.name not in kept]
@@ -145,8 +152,8 @@ def sync_article(
                 raise
 
     if updated:
-        return "updated", uploaded
-    return ("added" if uploaded else "skipped"), uploaded
+        return "updated", len(uploads)
+    return ("added" if uploads else "skipped"), len(uploads)
 
 
 def sync_articles(client: genai.Client, store: str, articles: list[Article]) -> Counter:
