@@ -28,4 +28,4 @@ Each source article keeps its own Markdown file in `articles/`. For indexing, ar
 
 ## Assistant demo
 
-The [Gemini API transcript](demo/verification.md) shows the answer to **How do I add a YouTube video?** with a cited article from the deployed File Search store. The run used the supplied [assistant instructions](assistant-prompt.txt). The Google AI Studio screenshot is still missing.
+The [Google AI Studio screenshot](demo/ai-studio-screenshot.png) shows the answer to **How do I add a YouTube video?** with the cited article URL. The Playground chat used the supplied [assistant instructions](assistant-prompt.txt) and the scraped Markdown article as a direct attachment. The [Gemini API transcript](demo/verification.md) shows a separate run of the same question against the deployed File Search store.
